@@ -10,7 +10,7 @@ This repository is the **research design + tooling** for an ongoing, deliberatel
 experiment: fine-tuning [`HuggingFaceTB/SmolLM3-3B-Base`](https://huggingface.co/HuggingFaceTB/SmolLM3-3B)
 through an iterative loop that **measures the model's internal reasoning, diagnoses what's
 missing, designs data to fix it, retrains, and re-measures** — the whole thing orchestrated as
-an [Atomic](https://github.com/bastani/atomic) workflow.
+an [Atomic](https://github.com/bastani-inc/atomic) workflow.
 
 It is *not* a model release and *not* a general assistant. It's a proof-of-concept about
 **method**: whether a curriculum can grow a model's internal "workspace," held to a
@@ -134,7 +134,7 @@ the apparatus is built to let it.
 - **Jacobian lens & J-Space** — [Anthropic](https://www.anthropic.com/research/global-workspace),
   used via their open-source [`jacobian-lens`](https://github.com/anthropics/jacobian-lens) (their license).
 - **Base model** — [`SmolLM3-3B-Base`](https://huggingface.co/HuggingFaceTB/SmolLM3-3B) by Hugging Face (Apache-2.0).
-- **Orchestration** — the [Atomic](https://github.com/bastani/atomic) agent/workflow harness.
+- **Orchestration** — the [Atomic](https://github.com/bastani-inc/atomic) agent/workflow harness.
 
 ## License
 
