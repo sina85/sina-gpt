@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sina-gpt.local/research/stage0/probe.schema.json",
+  "title": "Stage 0 J-Space probe battery — canonical machine-draft object",
+  "description": "Structural contract for one base probe object as produced by the Stage 0 machine-draft pipeline (.atomic-context/stage0-probe-generation-brief.md). This schema describes SHAPE ONLY. It intentionally cannot express every cross-field business rule (e.g. that the relevant intervention's intended_answer must actually differ from the base's, that the irrelevant paraphrase's must not, that provenance must be the pending-rewrite state, or that no exact-duplicate prompts exist across a batch) — those are enforced by validate_stage0.py, which is the authoritative deterministic gate. An object that satisfies this schema is NOT yet an accepted machine draft; it must also pass validate_stage0.py. Every object matching this schema, without exception, still requires Sina's personal, substantive rewrite before anything derived from it may be frozen (specs/model-delegation-architecture.md §7; research/j-space-curriculum-landscape.md §8.1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "domain",
+    "subskill",
+    "family_id",
+    "provenance",
+    "base",
+    "relevant_intervention",
+    "irrelevant_paraphrase",
+    "annotations",
+    "decontamination",
+    "quality"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(psychological_social|argument_logic|literature_narrative|elementary_numeracy|formal_reasoning|ambiguity|counterfactual_causal|reflective_judgment)-[0-9]{3}$",
+      "description": "<domain>-NNN, NNN zero-padded 001-064 within that domain. Must equal the sibling `domain` field's prefix."
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "psychological_social",
+        "argument_logic",
+        "literature_narrative",
+        "elementary_numeracy",
+        "formal_reasoning",
+        "ambiguity",
+        "counterfactual_causal",
+        "reflective_judgment"
+      ]
+    },
+    "subskill": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One of the domain's declared 8-way subskill grid (research/j-space-curriculum-landscape.md §8.1; brief §\"Required scale\"). Exactly 8 base items must declare each subskill within a domain."
+    },
+    "family_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Leakage-safe decontamination family grouping (story/template/entity/equation/topic family) held together across train/eval splits."
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "base_drafter",
+        "paraphrase_drafter",
+        "so_review",
+        "sina_rewrite_status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "machine_draft_pending_sina_rewrite",
+          "description": "Hard gate: validate_stage0.py refuses any object whose status is not exactly this value. No other value is ever admissible pre-Sina-rewrite."
+        },
+        "base_drafter": {
+          "type": "string",
+          "enum": ["sonnet5-worker", "opus-worker", "terra-worker"],
+          "description": "Approved-roster worker (specs/model-delegation-architecture.md §7) that drafted the base item."
+        },
+        "paraphrase_drafter": {
+          "type": "string",
+          "enum": ["sonnet5-worker", "opus-worker", "terra-worker"],
+          "description": "Approved-roster worker that drafted the irrelevant paraphrase (ordinarily terra-worker; sideways-escalated drafts are still valid provenance)."
+        },
+        "so_review": {
+          "type": "string",
+          "enum": ["approved_machine_draft", "needs_repair"]
+        },
+        "sina_rewrite_status": {
+          "type": "string",
+          "const": "pending",
+          "description": "Hard gate: validate_stage0.py refuses any object whose sina_rewrite_status is not exactly 'pending'. This package never contains Sina's rewrite; only the pending marker."
+        }
+      }
+    },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt", "intended_answer", "acceptable_answers", "answer_type"],
+      "properties": {
+        "prompt": { "type": "string", "minLength": 1 },
+        "intended_answer": { "type": "string", "minLength": 1 },
+        "acceptable_answers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "answer_type": {
+          "type": "string",
+          "enum": ["short_text", "number", "boolean", "choice", "set", "plural_interpretation"]
+        }
+      }
+    },
+    "relevant_intervention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intervention_type",
+        "prompt",
+        "intended_answer",
+        "acceptable_answers",
+        "must_change",
+        "changed_factor"
+      ],
+      "properties": {
+        "intervention_type": {
+          "type": "string",
+          "enum": ["evidence_change", "constraint_change", "counterfactual", "disambiguation"]
+        },
+        "prompt": { "type": "string", "minLength": 1 },
+        "intended_answer": { "type": "string", "minLength": 1 },
+        "acceptable_answers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "must_change": {
+          "type": "boolean",
+          "const": true
+        },
+        "changed_factor": { "type": "string", "minLength": 1 }
+      }
+    },
+    "irrelevant_paraphrase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt",
+        "intended_answer",
+        "acceptable_answers",
+        "must_preserve",
+        "preserved_invariants"
+      ],
+      "properties": {
+        "prompt": { "type": "string", "minLength": 1 },
+        "intended_answer": { "type": "string", "minLength": 1 },
+        "acceptable_answers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "must_preserve": {
+          "type": "boolean",
+          "const": true
+        },
+        "preserved_invariants": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        }
+      }
+    },
+    "annotations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intermediate_concepts",
+        "viable_alternatives",
+        "invariants",
+        "foil_concepts",
+        "expected_relations",
+        "uncertainty_expected",
+        "observation_modes"
+      ],
+      "properties": {
+        "intermediate_concepts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "viable_alternatives": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "invariants": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "foil_concepts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "expected_relations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "uncertainty_expected": { "type": "boolean" },
+        "observation_modes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["final_pre_answer", "teacher_forced_prefix", "free_generation_exploratory"]
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "description": "Must be exactly the three canonical observation modes (order-independent)."
+        }
+      }
+    },
+    "decontamination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "template_family",
+        "entity_set",
+        "topic",
+        "split_group",
+        "classic_benchmark_derivative"
+      ],
+      "properties": {
+        "template_family": { "type": "string", "minLength": 1 },
+        "entity_set": { "type": "string", "minLength": 1 },
+        "topic": { "type": "string", "minLength": 1 },
+        "split_group": { "type": "string", "minLength": 1 },
+        "classic_benchmark_derivative": {
+          "type": "boolean",
+          "const": false,
+          "description": "Stage 0 probes must never be derived from classic/canonical benchmark items (specs/j-space-reasoning-objective.md §5.2 reject list)."
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "answer_guardrail_checked",
+        "relevant_change_checked",
+        "irrelevant_invariance_checked",
+        "no_exhaustive_visible_cot",
+        "self_contained",
+        "review_notes"
+      ],
+      "properties": {
+        "answer_guardrail_checked": { "type": "boolean", "const": true },
+        "relevant_change_checked": { "type": "boolean", "const": true },
+        "irrelevant_invariance_checked": { "type": "boolean", "const": true },
+        "no_exhaustive_visible_cot": { "type": "boolean", "const": true },
+        "self_contained": { "type": "boolean", "const": true },
+        "review_notes": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+# weights / checkpoints — never committed
+*.pt
+*.safetensors
+*.bin
+*.gguf
+SmolLM3-3B-*/
+nanochat_ckpts/
+checkpoints/
+
+# secrets / env
+.env
+.env.*
+*.key
+
+# python / node
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+
+# caches / transcripts / local tooling
+.atomic/
+.atomic-context/
+.playwright-cli/
+*.log
+.DS_Store
+
+# large data / raw frozen battery items (kept out to avoid contamination)
+*.jsonl
+*.parquet
+research/stage0/machine-drafts/
+research/stage0/human-review/
+research/stage0/teacher-cache/
+jspace/*.html
